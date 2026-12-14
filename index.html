@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Galeria TV</title>
+    <style>
+        body { 
+            background: #000; 
+            color: #fff; 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px 10px; 
+        }
+
+        h2 { margin-bottom: 20px; color: #eee; }
+
+        /* Grade de filmes otimizada para TV antiga */
+        #lista { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 15px; 
+        }
+
+        /* O link é o que recebe o foco do controle */
+        a { 
+            text-decoration: none; 
+            color: inherit; 
+            display: block; 
+            outline: none; 
+            border-radius: 12px;
+        }
+
+        /* O Card do filme */
+        .card { 
+            width: 140px; 
+            background: #1a1a1a; 
+            border-radius: 10px; 
+            padding: 8px;
+            border: 4px solid transparent; /* Espaço para a borda amarela */
+            transition: 0.2s;
+        }
+
+        .card img { 
+            width: 100%; 
+            height: 190px; 
+            object-fit: cover; 
+            border-radius: 6px; 
+        }
+
+        .card p { 
+            font-size: 13px; 
+            margin: 8px 0 0; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+        }
+
+        /* --- DESTAQUE DO CONTROLE REMOTO --- */
+        /* Quando selecionado (focado) ou com o mouse em cima */
+        a:focus .card, a:hover .card { 
+            border: 4px solid #ffcc00; /* Borda amarela grossa */
+            background: #333;
+            transform: scale(1.05); /* Leve aumento */
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5); /* Brilho */
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🎬Teresa & Hiroshi🍿 <br> Movies</h2>
+
+    <div id="lista">Carregando filmes...</div>
+
+    <script>
+        // Substitua pelo seu link do RAW GIST
+        const urlGist = "https://gist.githubusercontent.com/PolicarpoBurro/c4b98058bfd2c87f5d7fab43e6aa68d4/raw/Fiumes.json";
+
+        async function carregar() {
+            try {
+                const res = await fetch(urlGist + "?t=" + new Date().getTime());
+                const filmes = await res.json();
+                const container = document.getElementById('lista');
+                container.innerHTML = "";
+
+                filmes.forEach(f => {
+                    container.innerHTML += `
+                        <a href="${f.link}">
+                            <div class="card">
+                                <img src="${f.img}" onerror="this.src='https://via.placeholder.com'">
+                                <p>${f.nome}</p>
+                            </div>
+                        </a>
+                    `;
+                });
+
+                // Seleciona o primeiro filme automaticamente para facilitar o controle
+                setTimeout(() => {
+                    const primeiro = document.querySelector('a');
+                    if(primeiro) primeiro.focus();
+                }, 800);
+
+            } catch (e) {
+                document.getElementById('lista').innerHTML = "Erro ao carregar lista.";
+            }
+        }
+
+        carregar();
+    </script>
+</body>
+</html>
